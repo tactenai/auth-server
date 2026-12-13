@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"os"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -166,5 +168,32 @@ func TestVerifierChainCacheExpires(t *testing.T) {
 	now = now.Add(61 * time.Second)
 	if _, err := v.Verify(ctx, delegated); !errors.Is(err, verifier.ErrGrantUnavailable) {
 		t.Errorf("a revoked chain outlived its cache: %v", err)
+	}
+}
+
+// The audit readers read services' /v1/audit routes with their own service
+// tokens, so deploy/setup.sh makes an account for each, and a service's verifier
+// reports it by ServiceID, which its readers lists name.
+func TestAuditReadersGetServiceTokens(t *testing.T) {
+	setup, err := os.ReadFile("../../deploy/setup.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newHarness(t, true)
+	v := h.verifier(listedService)
+	for _, reader := range []string{"t10-console", opsService} {
+		if !regexp.MustCompile(`(?m)^service ` + reader + ` "\$\{[A-Z0-9_]+_SECRET:-\}"$`).Match(setup) {
+			t.Errorf("deploy/setup.sh makes no account for %s", reader)
+		}
+		if _, err := h.id.AddServiceAccount(context.Background(), "test", reader, serviceSecret(reader)); err != nil {
+			t.Fatal(err)
+		}
+		who, err := v.Verify(context.Background(), h.serviceToken(reader))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if who.ServiceID != "svc_"+reader || who.UserID != "" || who.Agent != nil {
+			t.Errorf("%s: %+v", reader, who)
+		}
 	}
 }

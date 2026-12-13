@@ -23,6 +23,8 @@ The name is what the service answers to in an audience. A service that creates g
 
 A service token also identifies its service to other t10 services, by its subject. A harness ships its sessions to `t10-sessions` with its own service token, which needs no entry here. `t10-sessions` has an account of its own, made by `auth-setup` when `T10_SESSIONS_SECRET` is set, to read `t10-agent-control`'s runtime directory.
 
+The audit readers have accounts of their own for the same reason: `t10-console`, made when `T10_CONSOLE_SECRET` is set, and `t10-ops`, made when `T10_OPS_SECRET` is set. Each reads a service's `/v1/audit/<kind>` routes with its service token, and the service admits it only when its `AUDIT_READERS` or `AUDIT_CONTENT_READERS` names it (the workspace's `contracts/audit/README.md`). Neither holds a shared key.
+
 ## Tokens
 
 Both requests go to `POST /v1/token`, as JSON or a form.

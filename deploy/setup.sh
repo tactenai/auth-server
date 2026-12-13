@@ -32,7 +32,12 @@ service t10-runner "${T10_RUNNER_SECRET:-}"
 service t10-sessions "${T10_SESSIONS_SECRET:-}"
 # t10-sandbox reads t10-sessions' and t10-agent-control's feeds as itself.
 service t10-sandbox "${T10_SANDBOX_SECRET:-}"
-# The t10-ops add-on: t10-ops reads the SRE agent's grant chains, and agent-sre
-# makes them. Both only where the add-on is installed.
+# The platform console reads audit records (model calls, tool calls, sandbox
+# runs) as itself: services name it in their audit readers lists. Its secret
+# can be its sign-in client secret.
+service t10-console "${T10_CONSOLE_SECRET:-}"
+# The t10-ops add-on: t10-ops reads the SRE agent's grant chains and services'
+# audit records, and agent-sre makes the grants. Both only where the add-on is
+# installed.
 service t10-ops "${T10_OPS_SECRET:-}"
 service agent-sre "${AGENT_SRE_SECRET:-}"
