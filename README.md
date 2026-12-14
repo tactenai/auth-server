@@ -1,12 +1,39 @@
 # t10 Auth Server
 
-The central identity, authentication, and JWT issuer service for the t10 multi-tenant AI platform.
+Multi-tenant sign-in and token issuing for AI agent platforms, in Go: people and services get ES256 JWTs, and agents get narrow, revocable grants to act for the person who asked.
 
-## Project Description
+[![test](https://github.com/xiant10/auth-server/actions/workflows/test.yml/badge.svg)](https://github.com/xiant10/auth-server/actions/workflows/test.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Go](https://img.shields.io/badge/Go-1.27-00add8.svg)
 
-**t10 Auth Server** is the identity backbone and single source of truth for accounts, tenant organizations, memberships, delegated agent grants, and WebRTC room admissions across the t10 ecosystem. All platform services verify caller identity and delegated permissions against tokens and public keys issued by this service.
+## Why this one
 
-### Key Capabilities
+- **Agents act with the user's permissions, no more.** A run gets a delegated, principal-bound token (`agent_grant`, or RFC 8693 token exchange narrowed to one service) instead of a shared service key, and a tenant admin can list and revoke those grants.
+- **Multi-tenant from the start.** One account can belong to several tenants, each with its members, invitations, departments and teams, managers, MFA policy and audit log.
+- **Standard where it counts.** OAuth 2 authorization code with PKCE, refresh tokens, client credentials, RFC 8414 metadata and a JWKS endpoint, so any JWT library can verify its tokens.
+- **Voice rooms included.** It signs [LiveKit](https://livekit.io) room tokens, bound to tenant-namespaced rooms and the caller's identity.
+- **Pages ready to use.** Sign-in, registration, recovery, TOTP and the account page, in English and Simplified Chinese.
+
+It is part of [t10](https://github.com/xiant10/t10-quickstart), a platform for running AI agents for a team, but runs on its own with Postgres.
+
+## Quick start
+
+You need Docker.
+
+```bash
+git clone https://github.com/xiant10/auth-server && cd auth-server
+docker compose up -d --build            # Postgres, a seeded admin and the server on :8081
+curl localhost:8081/readyz
+curl -s localhost:8081/v1/token -d grant_type=password \
+  -d username=ada@acme.example -d password=change-me-enterprise-admin   # dev mode only
+curl localhost:8081/.well-known/jwks.json
+```
+
+Or open <http://localhost:8081/v1/account> and sign in as `ada@acme.example` with `change-me-enterprise-admin`. The Compose stack is for local use only: dev mode, a throwaway signing key and seeded users.
+
+## What's inside
+
+**t10 Auth Server** is the single source of truth for accounts, tenant organizations, memberships, delegated agent grants, and WebRTC room admissions. Services verify caller identity and delegated permissions against the tokens and public keys it issues.
 
 - **Multi-Tenant Identity & Organizations**: First-class support for multi-tenant accounts, organizational units (departments and teams), manager hierarchies, and invitations.
 - **Cryptographic Token Issuance**: Issues ES256 JSON Web Tokens (JWT) and publishes a standard JWKS endpoint (`/.well-known/jwks.json`).
@@ -15,13 +42,9 @@ The central identity, authentication, and JWT issuer service for the t10 multi-t
 - **Multi-Language Authentication**: Built-in localized sign-in, registration, recovery, and account management pages in English and Simplified Chinese.
 - **Administrative Access Control**: Granular separation between tenant administration (members, units, security) and platform administration (tenant lifecycle, user suspension, audit logs).
 
-## Run locally
+## Run locally with the other t10 parts
 
-```sh
-docker compose up --build
-```
-
-This starts Postgres, seeds `ada@acme.example` as a platform admin and admin of `ten_acme`, registers the runtimes in `clients.yaml` with dev secrets, and serves on `:8081`.
+`docker compose up --build` starts Postgres, seeds `ada@acme.example` as a platform admin and admin of `ten_acme`, registers the runtimes in `clients.yaml` with dev secrets, and serves on `:8081`.
 
 **The LiveKit secret must match.** Room tokens are signed with `LIVEKIT_API_SECRET`, which defaults to the example value. If `t10-livekit-agent/.env` sets a real one, put the same value in this repo's `.env`, or LiveKit answers every room token with 401.
 
