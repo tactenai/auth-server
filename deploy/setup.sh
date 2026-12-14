@@ -32,6 +32,9 @@ service t10-runner "${T10_RUNNER_SECRET:-}"
 service t10-sessions "${T10_SESSIONS_SECRET:-}"
 # t10-sandbox reads t10-sessions' and t10-agent-control's feeds as itself.
 service t10-sandbox "${T10_SANDBOX_SECRET:-}"
+# t10-agent-control lists ai-gateway-llm's providers and checks a tenant's model
+# key before storing it, as itself: the gateway's model_keys.checkers names it.
+service t10-agent-control "${T10_AGENT_CONTROL_SECRET:-}"
 # The platform console reads audit records (model calls, tool calls, sandbox
 # runs) as itself: services name it in their audit readers lists. Its secret
 # can be its sign-in client secret.

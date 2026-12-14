@@ -172,7 +172,8 @@ func TestVerifierChainCacheExpires(t *testing.T) {
 }
 
 // The audit readers read services' /v1/audit routes with their own service
-// tokens, so deploy/setup.sh makes an account for each, and a service's verifier
+// tokens, and t10-agent-control checks model keys at the gateway with its own,
+// so deploy/setup.sh makes an account for each, and a service's verifier
 // reports it by ServiceID, which its readers lists name.
 func TestAuditReadersGetServiceTokens(t *testing.T) {
 	setup, err := os.ReadFile("../../deploy/setup.sh")
@@ -181,7 +182,7 @@ func TestAuditReadersGetServiceTokens(t *testing.T) {
 	}
 	h := newHarness(t, true)
 	v := h.verifier(listedService)
-	for _, reader := range []string{"t10-console", opsService} {
+	for _, reader := range []string{"t10-console", opsService, "t10-agent-control"} {
 		if !regexp.MustCompile(`(?m)^service ` + reader + ` "\$\{[A-Z0-9_]+_SECRET:-\}"$`).Match(setup) {
 			t.Errorf("deploy/setup.sh makes no account for %s", reader)
 		}
