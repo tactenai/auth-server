@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xiant10/t10-modkit/frame"
+	"github.com/tactenai/t10-modkit/frame"
 
 	"auth-server/internal/audit"
 	"auth-server/internal/directory"

@@ -2,7 +2,7 @@
 
 Multi-tenant sign-in and token issuing for AI agent platforms, in Go: people and services get ES256 JWTs, and agents get narrow, revocable grants to act for the person who asked.
 
-[![test](https://github.com/xiant10/auth-server/actions/workflows/test.yml/badge.svg)](https://github.com/xiant10/auth-server/actions/workflows/test.yml)
+[![test](https://github.com/tactenai/auth-server/actions/workflows/test.yml/badge.svg)](https://github.com/tactenai/auth-server/actions/workflows/test.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Go](https://img.shields.io/badge/Go-1.27-00add8.svg)
 
@@ -14,14 +14,14 @@ Multi-tenant sign-in and token issuing for AI agent platforms, in Go: people and
 - **Voice rooms included.** It signs [LiveKit](https://livekit.io) room tokens, bound to tenant-namespaced rooms and the caller's identity.
 - **Pages ready to use.** Sign-in, registration, recovery, TOTP and the account page, in English and Simplified Chinese.
 
-It is part of [t10](https://github.com/xiant10/t10-quickstart), a platform for running AI agents for a team, but runs on its own with Postgres.
+It is part of [t10](https://github.com/tactenai/t10-quickstart), a platform for running AI agents for a team, but runs on its own with Postgres.
 
 ## Quick start
 
 You need Docker.
 
 ```bash
-git clone https://github.com/xiant10/auth-server && cd auth-server
+git clone https://github.com/tactenai/auth-server && cd auth-server
 docker compose up -d --build            # Postgres, a seeded admin and the server on :8081
 curl localhost:8081/readyz
 curl -s localhost:8081/v1/token -d grant_type=password \

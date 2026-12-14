@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/xiant10/t10-modkit/pgdb"
+	"github.com/tactenai/t10-modkit/pgdb"
 )
 
 //go:embed migrations/*.sql

@@ -8,7 +8,7 @@ require (
 	github.com/nyaruka/phonenumbers v1.8.1
 	github.com/pquerna/otp v1.5.0
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
-	github.com/xiant10/t10-modkit v0.0.0
+	github.com/tactenai/t10-modkit v0.0.0
 	golang.org/x/crypto v0.58.0
 	gopkg.in/yaml.v3 v3.0.1
 )
@@ -46,4 +46,4 @@ require (
 	google.golang.org/protobuf v1.36.12 // indirect
 )
 
-replace github.com/xiant10/t10-modkit => ./third_party/t10-modkit
+replace github.com/tactenai/t10-modkit => ./third_party/t10-modkit

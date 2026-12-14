@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/xiant10/t10-modkit/frame"
+	"github.com/tactenai/t10-modkit/frame"
 
 	"auth-server/internal/identity"
 )
