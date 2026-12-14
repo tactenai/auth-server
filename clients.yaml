@@ -73,9 +73,10 @@ runtimes:
     # name every agent a call can reach, or that agent refuses its token. A call
     # reaches assistants, which draft in collab and never write directly, unless
     # the person let them act without asking (work:apply, which auth-server keeps
-    # on a chain only while the person chooses it).
+    # on a chain only while the person chooses it). Calls go through
+    # ai-gateway-agent, which places them, so the grant names it too.
     actions: [agent:use, work:read, work:propose, work:act, work:apply, knowledge:read, memory:read, memory:propose, memory:act, memory:apply, workspace:use]
-    audiences: [agent-pi, agent-ti, t10-collab, t10-knowledge, ai-gateway-tools, ai-gateway-llm, t10-memory, t10-sandbox]
+    audiences: [ai-gateway, agent-pi, agent-ti, t10-collab, t10-knowledge, ai-gateway-tools, ai-gateway-llm, t10-memory, t10-sandbox]
   - name: agent-pi
     actions: [agent:use, work:read, work:propose, work:act, work:apply, knowledge:read, memory:read, memory:propose, memory:act, memory:apply]
     audiences: [agent-pi, t10-collab, t10-knowledge, ai-gateway-tools, ai-gateway-llm, t10-memory]
