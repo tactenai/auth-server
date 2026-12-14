@@ -31,10 +31,14 @@ services:
       AGENT_PI_SECRET: "${AUTH_AGENT_PI_SECRET:-dev-only-agent-pi-service-secret-change-me}"
       T10_COLLAB_SECRET: "${AUTH_T10_COLLAB_SECRET:-dev-only-t10-collab-service-secret-change-me}"
       # ai-gateway-llm's account, for the run tokens on model calls. Set it to
-      # ai-gateway's AI_GATEWAY_LLM_CLIENT_SECRET; unset makes no account.
+      # ai-gateway's AI_GATEWAY_LLM_SECRET, which ai-gateway-llm reads as
+      # AUTH_CLIENT_SECRET; unset makes no account.
       AI_GATEWAY_LLM_SECRET: "${AUTH_AI_GATEWAY_LLM_SECRET:-}"
+      # t10-agent-control's account, to check tenants' model keys on
+      # ai-gateway-llm. Set it to control's AUTH_CLIENT_SECRET; unset makes no account.
+      T10_AGENT_CONTROL_SECRET: "${AUTH_T10_AGENT_CONTROL_SECRET:-}"
       # t10-sessions' account, for reading the runtime directory. Set it to
-      # t10-sessions' SESSIONS_CLIENT_SECRET; unset makes no account.
+      # t10-sessions' AUTH_CLIENT_SECRET; unset makes no account.
       T10_SESSIONS_SECRET: "${AUTH_T10_SESSIONS_SECRET:-}"
     depends_on:
       postgres:
