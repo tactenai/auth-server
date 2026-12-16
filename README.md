@@ -1,5 +1,7 @@
 # t10 Auth Server
 
+> **Part of [t10](https://github.com/tactenai/t10)**, the self-hosted platform for AI agents that act for a whole team, each with the permissions of the person who asked. Start there to run everything in about five minutes, and star it if it helps.
+
 Multi-tenant sign-in and token issuing for AI agent platforms, in Go: people and services get ES256 JWTs, and agents get narrow, revocable grants to act for the person who asked.
 
 [![test](https://github.com/tactenai/auth-server/actions/workflows/test.yml/badge.svg)](https://github.com/tactenai/auth-server/actions/workflows/test.yml)
@@ -14,7 +16,7 @@ Multi-tenant sign-in and token issuing for AI agent platforms, in Go: people and
 - **Voice rooms included.** It signs [LiveKit](https://livekit.io) room tokens, bound to tenant-namespaced rooms and the caller's identity.
 - **Pages ready to use.** Sign-in, registration, recovery, TOTP and the account page, in English and Simplified Chinese.
 
-It is part of [t10](https://github.com/tactenai/t10-quickstart), a platform for running AI agents for a team, but runs on its own with Postgres.
+It is part of [t10](https://github.com/tactenai/t10), a platform for running AI agents for a team, but runs on its own with Postgres.
 
 ## Quick start
 
