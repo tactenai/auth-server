@@ -1,7 +1,11 @@
 package frame
 
 import (
+	"bytes"
 	"html/template"
+	"net/http"
+	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 )
@@ -43,16 +47,98 @@ func TestPlacesInEveryAppsOrder(t *testing.T) {
 	}
 }
 
-func TestTemplatesRender(t *testing.T) {
+func render(t *testing.T, name string, data any) string {
+	t.Helper()
 	set := template.Must(template.New("").Funcs(template.FuncMap{"t": func(s string) string { return s }}).Parse(Templates))
 	var out strings.Builder
-	if err := set.ExecuteTemplate(&out, "frame-apps", Places(homes(), "a", "deals", false)); err != nil {
+	if err := set.ExecuteTemplate(&out, name, data); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), `href="http://deals/t/a/" aria-current="page"`) || !strings.Contains(out.String(), "Platform console") {
-		t.Errorf("apps: %s", out.String())
+	return out.String()
+}
+
+func TestSwitcherOpensOtherPlaces(t *testing.T) {
+	brand := Brand{Label: "Platform console", Href: "/"}
+	got := render(t, "frame-switcher", Switcher{Brand: brand, Places: Places(homes(), "a", Console, false)})
+	for _, want := range []string{
+		`<a class="brand-logo" href="/" data-testid="rail-logo"><img class="logo" src="/frame/logo.png"`,
+		`data-testid="app-switcher"`,
+		`aria-label="Switch app: Platform console" title="Platform console"`,
+		`href="http://wb/t/a/" data-testid="app-workbench"`,
+		`href="http://deals/t/a/" data-testid="app-deals"`,
+		`href="http://console" aria-current="page" data-testid="app-console"`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("switcher lacks %s: %s", want, got)
+		}
 	}
-	out.Reset()
+	// Workbench, then the tenant's apps, then the console.
+	if w, d, c := strings.Index(got, "app-workbench"), strings.Index(got, "app-deals"), strings.Index(got, "app-console"); !(w < d && d < c) {
+		t.Errorf("order: %s", got)
+	}
+	if strings.Contains(got, "rail-apps") {
+		t.Errorf("an Apps block: %s", got)
+	}
+}
+
+func TestSwitcherListsEachTenantsWorkbench(t *testing.T) {
+	got := render(t, "frame-switcher", Switcher{Brand: Brand{Label: "Account", Href: "/v1/account"}, Places: Places(homes(), "", Account, false)})
+	for _, want := range []string{`data-testid="app-workbench:a"`, ">Acme<", `data-testid="app-workbench:b"`, ">Beta<", `data-testid="app-console"`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("switcher lacks %s: %s", want, got)
+		}
+	}
+}
+
+func TestSwitcherDrawsAnInlineLogoWhenGivenOne(t *testing.T) {
+	got := render(t, "frame-switcher", Switcher{Brand: Brand{Label: "Account", Href: "/v1/account"}, LogoURL: LogoDataURL})
+	if !strings.Contains(got, `<img class="logo" src="data:image/png;base64,`) {
+		t.Errorf("logo: %.200s", got)
+	}
+}
+
+func TestSwitcherWithNowhereElseIsAPlainName(t *testing.T) {
+	h := Homes{Console: &Link{URL: "http://console"}}
+	got := render(t, "frame-switcher", Switcher{Brand: Brand{Label: "Platform console", Href: "/"}, Places: Places(h, "", Console, false)})
+	if strings.Contains(got, "<details") || strings.Contains(got, "app-switcher") {
+		t.Errorf("a menu with nowhere else to go: %s", got)
+	}
+	if !strings.Contains(got, `<span class="switcher plain" title="Platform console" data-testid="rail-name"><span class="switcher-name">Platform console</span></span>`) {
+		t.Errorf("name: %s", got)
+	}
+}
+
+func TestLogoHandlerServesTheLogo(t *testing.T) {
+	rec := httptest.NewRecorder()
+	LogoHandler(rec, httptest.NewRequest(http.MethodGet, LogoPath, nil))
+	if rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != "image/png" || !bytes.Equal(rec.Body.Bytes(), Logo) {
+		t.Errorf("logo: %d %q", rec.Code, rec.Header().Get("Content-Type"))
+	}
+	if !bytes.HasPrefix(Logo, []byte("\x89PNG")) {
+		t.Error("Logo isn't a PNG")
+	}
+	// The web kit draws the same mark, so moving between a React app and a page drawn here keeps it.
+	web, err := os.ReadFile("../web/logo.png")
+	if err != nil || !bytes.Equal(web, Logo) {
+		t.Errorf("web/logo.png differs from frame/logo.png: %v", err)
+	}
+}
+
+// The rail's top and its menus look the same in a React app and on a page drawn here,
+// because both use the web kit's rail.css.
+func TestRailCSSIsTheWebKits(t *testing.T) {
+	web, err := os.ReadFile("../web/rail.css")
+	if err != nil || !bytes.Equal(web, railCSS) {
+		t.Errorf("web/rail.css differs from frame/rail.css (copy it over): %v", err)
+	}
+	if !bytes.HasPrefix(CSS, railCSS) || !bytes.HasSuffix(CSS, frameCSS) {
+		t.Error("CSS isn't rail.css then frame.css")
+	}
+}
+
+func TestAccountMenuRenders(t *testing.T) {
+	set := template.Must(template.New("").Funcs(template.FuncMap{"t": func(s string) string { return s }}).Parse(Templates))
+	var out strings.Builder
 	menu := Menu{Name: "wei", Detail: "Acme", Theme: "dark", AccountURL: "http://auth/v1/account", SignOutAction: "/auth/logout"}
 	if err := set.ExecuteTemplate(&out, "frame-account", menu); err != nil {
 		t.Fatal(err)

@@ -156,6 +156,7 @@ var zhText = map[string]string{
 	// Frame and navigation.
 	"Platform console":            "平台控制台",
 	"Apps":                        "应用",
+	"Switch app":                  "切换应用",
 	"Theme":                       "主题",
 	"System":                      "跟随系统",
 	"Light":                       "浅色",

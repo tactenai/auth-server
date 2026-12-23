@@ -11,7 +11,11 @@ func TestTheAccountPageWearsTheFrame(t *testing.T) {
 	h, _ := adminFixture(t, false)
 	b := h.signedIn("grace")
 	status, _, body := b.get(accountPath)
-	wantPage(t, status, body, http.StatusOK, `class="sidebar"`, `data-testid="rail-apps"`, `href="`+testWorkbenchURL+`/t/ten_acme/"`, `name="theme" value="dark"`, `action="/v1/signout"`)
+	wantPage(t, status, body, http.StatusOK, `class="sidebar"`, `<a class="brand-logo" href="/v1/account" data-testid="rail-logo"><img class="logo" src="data:image/png;base64,`, `data-testid="app-switcher"`, `aria-label="Switch app: Account"`, `href="`+testWorkbenchURL+`/t/ten_acme/" data-testid="app-workbench"`, `name="theme" value="dark"`, `action="/v1/signout"`)
+	// The switcher replaces the Apps block.
+	if strings.Contains(body, "rail-apps") {
+		t.Errorf("the account page still has an Apps block")
+	}
 	if strings.Contains(body, `data-theme="`) {
 		t.Errorf("no theme chosen, yet one is set")
 	}

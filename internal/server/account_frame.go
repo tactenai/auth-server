@@ -80,7 +80,7 @@ func (s *Server) back(r *http.Request, lang string) (href, label string) {
 	return "", ""
 }
 
-// framed fills what the frame shows: the Apps list from homes, the account menu
+// framed fills what the frame shows: the app switcher's places from homes, the account menu
 // and the person's theme. On the account page itself the menu needs no Account item.
 func (s *Server) framed(r *http.Request, p identity.Principal, found homes, name string, data *pageData) {
 	lang := requestLang(r)
@@ -93,7 +93,11 @@ func (s *Server) framed(r *http.Request, p identity.Principal, found homes, name
 		slog.Warn("preferences not read", "error", err)
 	}
 	data.Theme = prefs.Theme
-	data.Places = frame.Places(h, "", frame.Account, lang == langZH)
+	data.Switcher = frame.Switcher{
+		Brand:   frame.Brand{Label: "Account", Href: accountPath},
+		Places:  frame.Places(h, "", frame.Account, lang == langZH),
+		LogoURL: frame.LogoDataURL,
+	}
 	data.Menu = frame.Menu{Name: name, Theme: prefs.Theme, SignOutAction: "/v1/signout"}
 	data.BackURL, data.BackLabel = s.back(r, lang)
 }

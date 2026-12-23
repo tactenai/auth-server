@@ -1,30 +1,62 @@
 // Package frame is the frame of every t10 web page that's drawn on the server, such as
-// the platform console and the account page: the rail, the Apps list and the account
-// menu. React apps draw the same from the web kit's frame.tsx. Both take the Apps list
-// from the auth service's homes, so a person finds the same places on every page, and
-// neither names a business app.
+// the platform console and the account page: the rail's top (the logo, and the app's
+// name, which opens the app switcher) and the account menu. React apps draw the same
+// from the web kit's frame.tsx. Both take the switcher's places from the auth service's
+// homes, so a person finds the same places on every page, and neither names a
+// business app.
 //
 // A page parses Templates into its own template set, which must have a `t` function
-// that translates English, serves CSS (after its own tokens), and sets data-theme on
-// <html> from Menu.Theme.
+// that translates English, serves CSS (after its own tokens), serves LogoHandler at
+// LogoPath (or gives the switcher LogoDataURL), and sets data-theme on <html> from
+// Menu.Theme.
 package frame
 
 import (
 	_ "embed"
+	"encoding/base64"
+	"html/template"
+	"net/http"
 	"net/url"
 	"strings"
 	"unicode/utf8"
 )
 
-// Templates defines "frame-apps", "frame-account" and "frame-icon".
+// Templates defines "frame-switcher", "frame-account" and "frame-icon".
 //
 //go:embed frame.html
 var Templates string
 
-// CSS is the rail, the Apps list and the account menu, in the web kit's tokens.
-//
+// CSS is the rail's top, the app switcher and the account menu, in the web kit's tokens:
+// rail.css, the web kit's own rules for the rail's top and its menus (a copy of
+// web/rail.css, which a test holds equal), then frame.css, what a page drawn on the
+// server adds for its markup.
+var CSS = append(append(append([]byte{}, railCSS...), '\n'), frameCSS...)
+
+//go:embed rail.css
+var railCSS []byte
+
 //go:embed frame.css
-var CSS []byte
+var frameCSS []byte
+
+// Logo is the t10 mark every app shows, the same file as the web kit's logo.png.
+//
+//go:embed logo.png
+var Logo []byte
+
+// LogoPath is where every page drawn with the frame serves Logo. The switcher's
+// template names it, so a page mounts LogoHandler there.
+const LogoPath = "/frame/logo.png"
+
+// LogoDataURL is Logo inline, for a page whose policy allows images only as data:
+// URLs, such as auth-server's. Give it as Switcher.LogoURL there.
+var LogoDataURL = template.URL("data:image/png;base64," + base64.StdEncoding.EncodeToString(Logo))
+
+// LogoHandler serves Logo, cached for a day: it changes only with a new release.
+func LogoHandler(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "image/png")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	_, _ = w.Write(Logo)
+}
 
 // IDs of the places that aren't business apps.
 const (
@@ -64,7 +96,7 @@ type Link struct {
 	URL string `json:"url"`
 }
 
-// Place is one entry in the Apps list.
+// Place is one entry in the app switcher.
 type Place struct {
 	ID, Label, Href string
 	// Icon is "workbench", "app" or "console".
@@ -72,7 +104,7 @@ type Place struct {
 	Current bool
 }
 
-// Places is the Apps list, in the order every app shows it: Workbench, the tenant's
+// Places is the app switcher's list, in the order every app shows it: Workbench, the tenant's
 // apps, then the platform console for a platform admin. On a page that belongs to no
 // tenant, a person in one sees that tenant's places; a person in several sees each
 // tenant's Workbench, named by the tenant, where their apps are one step away.
@@ -112,6 +144,40 @@ func Places(h Homes, tenant, current string, zh bool) []Place {
 		places = append(places, Place{ID: Console, Label: "Platform console", Href: h.Console.URL, Icon: "console", Current: current == Console})
 	}
 	return places
+}
+
+// Brand is the app a page belongs to: its name, in English (the template translates
+// it), and its home, where the logo links.
+type Brand struct {
+	Label, Href string
+}
+
+// Switcher is the top of the rail: the logo, then the app's name, which opens a menu
+// of Places when there is somewhere else to go.
+type Switcher struct {
+	Brand  Brand
+	Places []Place
+	// LogoURL is where the logo is drawn from, LogoPath when empty.
+	LogoURL template.URL
+}
+
+// LogoSrc is the logo's address for the template.
+func (s Switcher) LogoSrc() template.URL {
+	if s.LogoURL != "" {
+		return s.LogoURL
+	}
+	return LogoPath
+}
+
+// Others reports whether there is a place besides the current one, so the name opens
+// a menu. With none, the name is plain.
+func (s Switcher) Others() bool {
+	for _, p := range s.Places {
+		if !p.Current {
+			return true
+		}
+	}
+	return false
 }
 
 // Menu is what the account menu shows and where its forms go. Every action is a

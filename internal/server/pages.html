@@ -175,14 +175,13 @@ button.quiet.danger:hover { background: var(--danger-soft); }
 <body>
 {{if .Wide}}<div class="shell">
 <aside class="sidebar">
-<a class="brand" href="/v1/account"><img src="{{logo}}" alt=""> {{t "Account"}}</a>
+<div class="brand">{{template "frame-switcher" .Switcher}}</div>
 <nav class="nav-links" aria-label="{{t "Account"}}">
 <a class="nav-link" href="/v1/account#profile" aria-current="page">{{template "frame-icon" "user"}}{{t "Your account"}}</a>
 <a class="nav-link" href="/v1/account#security">{{template "account-icon" "security"}}{{t "Security"}}</a>
 <a class="nav-link" href="/v1/account#devices">{{template "account-icon" "devices"}}{{t "Devices"}}</a>
 <a class="nav-link" href="/v1/account#sessions">{{template "frame-icon" "sessions"}}{{t "Sessions"}}</a>
 </nav>
-{{template "frame-apps" .Places}}
 <div class="sidebar-foot">{{template "frame-account" .Menu}}</div>
 </aside>
 <div class="content"><main class="page">

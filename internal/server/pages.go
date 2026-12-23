@@ -26,15 +26,11 @@ import (
 //go:embed pages.html
 var pagesHTML string
 
-//go:embed logo.png
-var logoBytes []byte
-
-var logoDataURL = template.URL("data:image/png;base64," + base64.StdEncoding.EncodeToString(logoBytes))
-
 // pages is the English set, and pagesZH its copy for Chinese. A set's t function
 // is fixed when it is built, so no template passes the language around.
 var pages = template.Must(template.Must(template.New("pages").Funcs(template.FuncMap{
-	"logo":     func() template.URL { return logoDataURL },
+	// The frame's logo, inline: these pages allow images only as data: URLs.
+	"logo":     func() template.URL { return frame.LogoDataURL },
 	"frameCSS": func() template.CSS { return template.CSS(frame.CSS) },
 }).Funcs(translator(langEN)).Parse(pagesHTML)).Parse(frame.Templates))
 
@@ -78,11 +74,11 @@ type pageData struct {
 	// HasApps groups the front door by tenant, because someone has more than one
 	// place in a tenant.
 	HasApps bool
-	// Places, Menu and Theme are the frame every t10 app draws, on the account page.
+	// Switcher, Menu and Theme are the frame every t10 app draws, on the account page.
 	// BackURL and BackLabel go back to the app it was opened from.
-	Places []frame.Place
-	Menu   frame.Menu
-	Theme  string
+	Switcher frame.Switcher
+	Menu     frame.Menu
+	Theme    string
 	// Languages are the ones the account page offers; one means it's fixed.
 	Languages          []string
 	BackURL, BackLabel string
