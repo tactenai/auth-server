@@ -129,14 +129,18 @@ runtimes:
   # External agent teammates: their runs happen on a runner outside t10, such
   # as a coding agent beside a repository. t10-automations holds this account
   # and mints each firing's tokens as it, so a runner never holds a secret of
-  # auth-server's, only 5-minute tokens good at the tool gateway. No model
-  # audience: the runner pays for its own model. Optional, as automations is.
+  # auth-server's, only 5-minute tokens good at the tool gateway. A teammate's
+  # own runner pays for its own model: its firings' grants don't name the model
+  # gateway. A runner t10 starts for a hosted teammate does: t10-automations
+  # adds ai-gateway-llm to that firing's grant, so the same token also reaches
+  # the model gateway, with the tenant's keys. Optional, as automations is.
   # See t10-agent-control's docs/external-teammates.md.
   - name: t10-runner
     optional: true
     actions: [work:read, work:write, work:send, memory:read, memory:act]
-    audiences: [t10-runner, t10-collab, ai-gateway-tools, t10-sessions, t10-memory]
+    audiences: [t10-runner, t10-collab, ai-gateway-tools, ai-gateway-llm, t10-sessions, t10-memory]
     tool_audience: ai-gateway-tools
+    model_audience: ai-gateway-llm
     # A teammate set to keep its conversations in t10 gets a second token per
     # firing, for t10-sessions alone, which its runner ships the session with.
     # Only firings made with t10-sessions on their grant can mint it. See the
